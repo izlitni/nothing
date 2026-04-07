@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Click Me</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --fg: #fafafa;
+      --muted: #52525b;
+      --accent: #a1a1aa;
+      --line: rgba(255,255,255,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 初始状态 */
+    .initial-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: opacity 0.4s ease;
+    }
+
+    .initial-state.hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .normal-btn {
+      padding: 12px 32px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .normal-btn:hover {
+      color: var(--fg);
+      border-color: var(--muted);
+    }
+
+    /* 展示状态 */
+    .reveal-state {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reveal-state.active {
+      display: flex;
+    }
+
+    /* 主文字 */
+    .main-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(40px, 12vw, 120px);
+      font-weight: 400;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      opacity: 0;
+      transform: translateY(16px);
+      text-align: center;
+    }
+
+    .main-text.visible {
+      animation: reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 光标 */
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.85em;
+      background: var(--fg);
+      margin-left: 4px;
+      vertical-align: text-bottom;
+      opacity: 0;
+    }
+
+    .cursor.visible {
+      opacity: 1;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 分隔线 */
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: var(--line);
+      margin-top: 40px;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .divider.visible {
+      animation: expandLine 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: 0.6s;
+    }
+
+    @keyframes expandLine {
+      to {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+
+    /* 作者 */
+    .author {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+    }
+
+    .author.visible {
+      animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: 0.9s;
+    }
+
+    /* 重置 */
+    .reset-hint {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .reset-hint.visible {
+      opacity: 0.5;
+      animation: fadeIn 0.5s ease 1.5s forwards;
+    }
+
+    .reset-hint:hover {
+      color: var(--fg);
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 0.5; }
+    }
+
+    /* 减少动效 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="initial-state" id="initialState">
+    <button class="normal-btn" id="triggerBtn">enter</button>
+  </div>
+
+  <div class="reveal-state" id="revealState">
+    <div class="main-text" id="mainText">
+      sa7itek weldi<span class="cursor" id="cursor"></span>
+    </div>
+    <div class="divider" id="divider"></div>
+    <div class="author" id="author">Selmen Zerdebi</div>
+  </div>
+
+  <div class="reset-hint" id="resetHint">click anywhere to exit</div>
+
+  <script>
+    const initialState = document.getElementById('initialState');
+    const triggerBtn = document.getElementById('triggerBtn');
+    const revealState = document.getElementById('revealState');
+    const mainText = document.getElementById('mainText');
+    const cursor = document.getElementById('cursor');
+    const divider = document.getElementById('divider');
+    const author = document.getElementById('author');
+    const resetHint = document.getElementById('resetHint');
+
+    function triggerReveal() {
+      initialState.classList.add('hidden');
+      revealState.classList.add('active');
+
+      requestAnimationFrame(() => {
+        mainText.classList.add('visible');
+        
+        setTimeout(() => {
+          cursor.classList.add('visible');
+          divider.classList.add('visible');
+          author.classList.add('visible');
+          resetHint.classList.add('visible');
+        }, 500);
+      });
+    }
+
+    function reset() {
+      mainText.classList.remove('visible');
+      cursor.classList.remove('visible');
+      divider.classList.remove('visible');
+      author.classList.remove('visible');
+      resetHint.classList.remove('visible');
+
+      setTimeout(() => {
+        revealState.classList.remove('active');
+        initialState.classList.remove('hidden');
+      }, 300);
+    }
+
+    triggerBtn.addEventListener('click', triggerReveal);
+    revealState.addEventListener('click', reset);
+    resetHint.addEventListener('click', (e) => {
+      e.stopPropagation();
+      reset();
+    });
+
+    triggerBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerReveal();
+      }
+    });
+  </script>
+</body>
+</html>
