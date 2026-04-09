@@ -1,269 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Click Me</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #09090b;
-      --fg: #fafafa;
-      --muted: #52525b;
-      --accent: #a1a1aa;
-      --line: rgba(255,255,255,0.08);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+body {
+  background: #0e0e0e;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  overflow: hidden;
+}
 
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      font-family: 'Inter', sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-    }
+#cursor { display: none; }
 
-    /* 初始状态 */
-    .initial-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      transition: opacity 0.4s ease;
-    }
+#btn {
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.25);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .3s;
+  padding: 2rem;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    .initial-state.hidden {
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-    }
+#btn:hover, #btn:active { color: rgba(255,255,255,.8); }
 
-    .normal-btn {
-      padding: 12px 32px;
-      font-size: 14px;
-      font-family: 'Inter', sans-serif;
-      font-weight: 400;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
-    }
+@media (hover: hover) {
+  body { cursor: none; }
+  #cursor {
+    display: block;
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    transition: transform .15s, width .2s, height .2s;
+    transform: translate(-50%, -50%);
+  }
+  #cursor.big {
+    width: 60px;
+    height: 60px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  #btn { cursor: none; }
+}
 
-    .normal-btn:hover {
-      color: var(--fg);
-      border-color: var(--muted);
-    }
+#screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .6s;
+}
 
-    /* 展示状态 */
-    .reveal-state {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
+#screen.show {
+  opacity: 1;
+  pointer-events: all;
+}
 
-    .reveal-state.active {
-      display: flex;
-    }
+#big {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(4rem, 18vw, 12rem);
+  color: #fff;
+  line-height: .9;
+  text-align: center;
+  transform: translateY(30px);
+  transition: transform .7s cubic-bezier(.22,1,.36,1);
+}
 
-    /* 主文字 */
-    .main-text {
-      font-family: 'Instrument Serif', serif;
-      font-size: clamp(40px, 12vw, 120px);
-      font-weight: 400;
-      color: var(--fg);
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      opacity: 0;
-      transform: translateY(16px);
-      text-align: center;
-    }
+#screen.show #big {
+  transform: translateY(0);
+}
 
-    .main-text.visible {
-      animation: reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+#sub {
+  font-size: .65rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.2);
+  margin-top: 2.5rem;
+  transform: translateY(20px);
+  transition: transform .7s .1s cubic-bezier(.22,1,.36,1), opacity .7s .1s;
+  opacity: 0;
+}
 
-    @keyframes reveal {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+#screen.show #sub {
+  transform: translateY(0);
+  opacity: 1;
+}
 
-    /* 光标 */
-    .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 0.85em;
-      background: var(--fg);
-      margin-left: 4px;
-      vertical-align: text-bottom;
-      opacity: 0;
-    }
+#hint {
+  position: fixed;
+  bottom: max(2.5rem, env(safe-area-inset-bottom) + 1.5rem);
+  font-size: .6rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.1);
+  opacity: 0;
+  transition: opacity .5s .4s;
+  pointer-events: none;
+}
 
-    .cursor.visible {
-      opacity: 1;
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
-
-    /* 分隔线 */
-    .divider {
-      width: 48px;
-      height: 1px;
-      background: var(--line);
-      margin-top: 40px;
-      margin-bottom: 24px;
-      opacity: 0;
-      transform: scaleX(0);
-    }
-
-    .divider.visible {
-      animation: expandLine 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: 0.6s;
-    }
-
-    @keyframes expandLine {
-      to {
-        opacity: 1;
-        transform: scaleX(1);
-      }
-    }
-
-    /* 作者 */
-    .author {
-      font-size: 13px;
-      font-weight: 300;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      opacity: 0;
-    }
-
-    .author.visible {
-      animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: 0.9s;
-    }
-
-    /* 重置 */
-    .reset-hint {
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11px;
-      color: var(--muted);
-      opacity: 0;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: color 0.2s;
-    }
-
-    .reset-hint.visible {
-      opacity: 0.5;
-      animation: fadeIn 0.5s ease 1.5s forwards;
-    }
-
-    .reset-hint:hover {
-      color: var(--fg);
-    }
-
-    @keyframes fadeIn {
-      to { opacity: 0.5; }
-    }
-
-    /* 减少动效 */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+#screen.show ~ #hint { opacity: 1; }
+</style>
 </head>
 <body>
 
-  <div class="initial-state" id="initialState">
-    <button class="normal-btn" id="triggerBtn">enter</button>
-  </div>
+<div id="cursor"></div>
+<button id="btn">click me</button>
 
-  <div class="reveal-state" id="revealState">
-    <div class="main-text" id="mainText">
-      sa7itek weldi<span class="cursor" id="cursor"></span>
-    </div>
-    <div class="divider" id="divider"></div>
-    <div class="author" id="author">Selmen Zerdebi</div>
-  </div>
+<div id="screen">
+  <div id="big">sa7itek<br>weldi</div>
+  <div id="sub">Selmen Zerdebi</div>
+</div>
 
-  <div class="reset-hint" id="resetHint">click anywhere to exit</div>
+<div id="hint">click anywhere to exit</div>
 
-  <script>
-    const initialState = document.getElementById('initialState');
-    const triggerBtn = document.getElementById('triggerBtn');
-    const revealState = document.getElementById('revealState');
-    const mainText = document.getElementById('mainText');
-    const cursor = document.getElementById('cursor');
-    const divider = document.getElementById('divider');
-    const author = document.getElementById('author');
-    const resetHint = document.getElementById('resetHint');
+<script>
+  const cursor = document.getElementById('cursor');
+  const btn = document.getElementById('btn');
+  const screen = document.getElementById('screen');
 
-    function triggerReveal() {
-      initialState.classList.add('hidden');
-      revealState.classList.add('active');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
 
-      requestAnimationFrame(() => {
-        mainText.classList.add('visible');
-        
-        setTimeout(() => {
-          cursor.classList.add('visible');
-          divider.classList.add('visible');
-          author.classList.add('visible');
-          resetHint.classList.add('visible');
-        }, 500);
-      });
-    }
+  btn.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  btn.addEventListener('mouseleave', () => cursor.classList.remove('big'));
 
-    function reset() {
-      mainText.classList.remove('visible');
-      cursor.classList.remove('visible');
-      divider.classList.remove('visible');
-      author.classList.remove('visible');
-      resetHint.classList.remove('visible');
+  btn.addEventListener('click', () => {
+    btn.style.display = 'none';
+    screen.classList.add('show');
+  });
 
-      setTimeout(() => {
-        revealState.classList.remove('active');
-        initialState.classList.remove('hidden');
-      }, 300);
-    }
-
-    triggerBtn.addEventListener('click', triggerReveal);
-    revealState.addEventListener('click', reset);
-    resetHint.addEventListener('click', (e) => {
-      e.stopPropagation();
-      reset();
-    });
-
-    triggerBtn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        triggerReveal();
-      }
-    });
-  </script>
+  screen.addEventListener('click', () => {
+    screen.classList.remove('show');
+    setTimeout(() => btn.style.display = '', 400);
+  });
+</script>
 </body>
 </html>
